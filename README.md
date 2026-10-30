@@ -65,4 +65,8 @@ This project aims to study, implement, and evaluate Prioritized Experience Repla
 
 ## References
 
-Schaul, T., Quan, J., Antonoglou, I., & Silver, D. (2016). *Prioritized Experience Replay.* International Conference on Learning Representations (ICLR). https://arxiv.org/abs/1511.05952
+1. Schaul, T., Quan, J., Antonoglou, I., & Silver, D. (2016). *Prioritized Experience Replay.* International Conference on Learning Representations (ICLR). https://arxiv.org/abs/1511.05952
+2. Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A.A., Veness, J., Bellemare, M.G., Graves, A.,
+Riedmiller, M., Fidjeland, A.K., Ostrovski, G., Petersen, S., Beattie, C., Sadik, A., Antonoglou, I.,
+King, H., Kumaran, D., Wierstra, D., Legg, S. and Hassabis, D. (2015) 'Human-level control
+through deep reinforcement learning', Nature, 518(7540), pp. 529–533.

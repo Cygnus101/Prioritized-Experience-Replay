@@ -60,7 +60,7 @@ This project aims to study, implement, and evaluate Prioritized Experience Repla
 
 - Python
 - NumPy
-- PyTorch (planned)
+- PyTorch 
 - Matplotlib
 
 ## References

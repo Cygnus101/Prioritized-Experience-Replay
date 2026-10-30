@@ -4,6 +4,6 @@ Prioritized Experience Replay
 
 Team Members:
 1. 
-2. 
+2. Adithya K G
 3. 
 4. Kabir Pol

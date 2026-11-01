@@ -1,0 +1,608 @@
+\documentclass[12pt,a4paper]{article}
+
+%------------------------------------------------
+% PACKAGES
+%------------------------------------------------
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{float}
+
+%------------------------------------------------
+% PAGE SETTINGS
+%------------------------------------------------
+
+\geometry{
+    a4paper,
+    left=1in,
+    right=1in,
+    top=1in,
+    bottom=1in
+}
+
+\onehalfspacing
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+%------------------------------------------------
+% DOCUMENT INFORMATION
+%------------------------------------------------
+
+\title{
+    \textbf{Intermediate Task 1}\\
+    \large Problem Statement and Formal MDP Formulation
+}
+
+\author{
+    Course: AVD894\\
+    Course Project and Term Paper
+}
+
+\date{}
+
+%------------------------------------------------
+% BEGIN DOCUMENT
+%------------------------------------------------
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+    \textbf{Selected Research Paper:}\\
+    Prioritized Experience Replay\\
+    Schaul et al., ICLR 2016
+
+    \vspace{0.3cm}
+
+    \textbf{Environment Blueprint:}\\
+    Simplified Blind Cliffwalk Domain
+\end{center}
+
+\tableofcontents
+
+\newpage
+
+%================================================
+% SECTION 1
+%================================================
+
+\section{Problem Solved in the Paper}
+
+Online reinforcement learning agents traditionally store previously experienced transitions in a replay memory. Each transition is represented by a tuple:
+
+\[
+(s,a,r,s')
+\]
+
+where $s$ is the current state, $a$ is the action taken, $r$ is the received reward, and $s'$ is the resulting next state.
+
+In conventional experience replay, transitions are sampled uniformly at random from the replay memory to perform gradient updates.
+
+However, this approach suffers from severe sample inefficiency, particularly in environments with sparse rewards.
+
+In sparse-reward environments, an agent may experience a large number of unsuccessful transitions before discovering a successful sequence of actions. Under uniform sampling, rare transitions containing important reward information are replayed with the same probability as frequently occurring, less informative transitions.
+
+Consequently, the learning process may become inefficient because computational resources are spent repeatedly processing redundant or less informative experiences.
+
+The paper \textbf{Prioritized Experience Replay (PER)}, proposed by Schaul et al. (2016), addresses this limitation by introducing a non-uniform sampling strategy.
+
+Instead of treating all transitions equally, PER assigns higher sampling probabilities to transitions with larger Temporal-Difference (TD) errors.
+
+The absolute TD error indicates how different the current value estimate is from the updated target. Transitions with larger TD errors are considered more surprising and may provide greater learning opportunities.
+
+By prioritizing such transitions, the agent can replay potentially informative experiences more frequently, improving learning efficiency.
+
+\subsection{Prioritization Mechanism}
+
+In the proportional prioritization approach, the priority assigned to a transition $i$ is defined as:
+
+\[
+p_i = |\delta_i|+\epsilon
+\]
+
+where:
+
+\begin{itemize}
+    \item $\delta_i$ is the Temporal-Difference error of transition $i$.
+    \item $\epsilon$ is a small positive constant that ensures every transition has a non-zero priority.
+\end{itemize}
+
+The probability of sampling transition $i$ is calculated as:
+
+\[
+P(i)=\frac{p_i^{\alpha}}
+{\displaystyle\sum_{k}p_k^{\alpha}}
+\]
+
+where $\alpha$ controls the degree of prioritization.
+
+When $\alpha=0$, the sampling strategy becomes uniform. As $\alpha$ increases, transitions with higher priorities receive greater sampling probabilities.
+
+Since prioritized sampling introduces bias into the learning updates, importance-sampling weights are used to compensate for this bias.
+
+The importance-sampling weight for transition $i$ is:
+
+\[
+w_i=\left(\frac{1}{N P(i)}\right)^{\beta}
+\]
+
+where:
+
+\begin{itemize}
+    \item $N$ is the number of transitions in the replay memory.
+    \item $P(i)$ is the probability of sampling transition $i$.
+    \item $\beta$ controls the degree of importance-sampling correction.
+\end{itemize}
+
+Thus, PER attempts to improve sample efficiency by allocating more replay opportunities to transitions that have potentially greater learning significance.
+
+%================================================
+% SECTION 2
+%================================================
+
+\section{Derivation of the Simplified Tabular MDP}
+
+The original paper evaluates Prioritized Experience Replay in deep reinforcement learning environments, including Atari 2600 games using Deep Q-Networks (DQN).
+
+In addition to these experiments, the paper introduces the Blind Cliffwalk environment in Section 3.1 to investigate the behavior of different replay strategies in a sparse-reward setting.
+
+For this project, we construct a further simplified, five-state tabular version of the Blind Cliffwalk domain.
+
+The purpose of this simplification is to convert the problem into a finite discrete-state, discrete-action Markov Decision Process (MDP), which can be solved using dynamic programming techniques such as Value Iteration.
+
+The following assumptions are introduced to simplify the environment.
+
+\begin{enumerate}[label=\arabic*.]
+
+    \item \textbf{State Space Discretization and Dimension Reduction:}
+
+    The environment is represented as a one-dimensional linear sequence containing five operational states instead of a high-dimensional state representation.
+
+    \item \textbf{Action Space Reduction:}
+
+    The action space is restricted to two discrete actions:
+
+    \begin{itemize}
+        \item Right: The correct action that progresses the agent to the next state.
+        \item Wrong: The incorrect action that causes the episode to terminate.
+    \end{itemize}
+
+    \item \textbf{Deterministic Simplification:}
+
+    Environmental stochasticity is eliminated. Every state-action pair has a deterministic outcome, with transition probabilities equal to either $1.0$ or $0.0$.
+
+    \item \textbf{Known Structural Parameters:}
+
+    The transition structure and reward function are assumed to be completely known. This allows the MDP to be solved using exact dynamic programming computations.
+
+    \item \textbf{Fixed Initial State:}
+
+    The agent always starts at the first sequence state, allowing the problem to be evaluated from a consistent starting position.
+
+\end{enumerate}
+
+These assumptions produce a simplified environment in which the agent must select the correct action repeatedly to reach the final state and obtain a positive reward.
+
+%================================================
+% SECTION 3
+%================================================
+
+\section{Mathematical MDP Formulation}
+
+Using the assumptions described above, the simplified environment with a path length of $n=5$ is formally represented by the MDP tuple:
+
+\[
+\mathcal{M}=
+(\mathcal{S},\mathcal{A},\mathcal{P},\mathcal{R},\gamma)
+\]
+
+where $\mathcal{S}$ represents the state space, $\mathcal{A}$ represents the action space, $\mathcal{P}$ represents the transition probabilities, $\mathcal{R}$ represents the reward function, and $\gamma$ represents the discount factor.
+
+\subsection{State Space}
+
+The state space consists of five sequence-tracking states and one absorbing terminal state.
+
+\[
+\mathcal{S}=
+\{1,2,3,4,5,\text{Terminal}\}
+\]
+
+The agent progresses sequentially through states $1$ to $5$ by selecting the correct action.
+
+\subsection{Initial State}
+
+The agent always begins at the first sequence state.
+
+\[
+s_0=1
+\]
+
+\subsection{Action Space}
+
+The action space consists of two possible actions:
+
+\[
+\mathcal{A}=
+\{\text{Right},\text{Wrong}\}
+\]
+
+Their corresponding effects are:
+
+\begin{itemize}
+
+    \item \textbf{Right:} Moves the agent to the next sequence state. At state $5$, it leads to successful termination.
+
+    \item \textbf{Wrong:} Causes the agent to enter the terminal state without receiving a positive reward.
+
+\end{itemize}
+
+\subsection{Transition Probability Dynamics}
+
+The transition probability function is denoted by:
+
+\[
+P(s' \mid s,a)
+\]
+
+For progression states $s\in\{1,2,3,4\}$, selecting the Right action moves the agent to the next state with probability $1.0$:
+
+\[
+P(s+1\mid s,\text{Right})=1.0
+\]
+
+Selecting the Wrong action causes immediate termination:
+
+\[
+P(\text{Terminal}\mid s,\text{Wrong})=1.0
+\]
+
+For the boundary sequence state $s=5$, both actions lead to the terminal state:
+
+\[
+P(\text{Terminal}\mid 5,\text{Right})=1.0
+\]
+
+\[
+P(\text{Terminal}\mid 5,\text{Wrong})=1.0
+\]
+
+All other transition probabilities are zero.
+
+\subsection{Terminal State Behavior}
+
+The terminal state is absorbing. Once the agent reaches the terminal state, it remains there.
+
+The transition probability is defined as:
+
+\[
+P(\text{Terminal}\mid\text{Terminal},a)=1.0,
+\quad \forall a\in\mathcal{A}
+\]
+
+No additional reward is received after reaching the terminal state:
+
+\[
+\mathcal{R}(\text{Terminal},a,\text{Terminal})=0
+\]
+
+\subsection{Reward Function}
+
+The environment provides completely sparse feedback. A positive reward is awarded only when the agent successfully completes the sequence by selecting the Right action at state $5$.
+
+The reward function is defined as:
+
+\[
+\mathcal{R}(s,a,s')=
+\begin{cases}
++1.0, &
+\text{if } s=5,\ a=\text{Right},
+s'=\text{Terminal}
+\\[6pt]
+0.0, & \text{otherwise}
+\end{cases}
+\]
+
+Therefore, all unsuccessful transitions provide zero reward, while successful completion provides a reward of $+1.0$.
+
+\subsection{Discount Factor}
+
+The discount factor determines the importance of future rewards relative to immediate rewards.
+
+For this simplified environment, the discount factor is selected relative to the path length using:
+
+\[
+\gamma=1-\frac{1}{n}
+\]
+
+For $n=5$:
+
+\[
+\gamma=1-\frac{1}{5}
+\]
+
+\[
+\boxed{\gamma=0.8}
+\]
+
+This is a design assumption for the simplified MDP rather than a parameter that must be used by the original PER algorithm.
+
+%================================================
+% SECTION 4
+%================================================
+
+\section{Step-by-Step Value Iteration Solution}
+
+The objective is to calculate the optimal state-value function $V^{*}(s)$, which represents the maximum expected discounted return obtainable from each state under an optimal policy.
+
+The Bellman Optimality Equation is:
+
+\[
+V^{*}(s)=
+\max_{a\in\mathcal{A}}
+\sum_{s'\in\mathcal{S}}
+P(s'\mid s,a)
+\left[
+\mathcal{R}(s,a,s')
++\gamma V^{*}(s')
+\right]
+\]
+
+\subsection{Value Iteration Update Rule}
+
+Value Iteration is an iterative dynamic programming algorithm that repeatedly updates the value estimates of all states using the Bellman Optimality Equation.
+
+The iterative update rule is:
+
+\[
+V_{k+1}(s)=
+\max_{a\in\mathcal{A}}
+\sum_{s'\in\mathcal{S}}
+P(s'\mid s,a)
+\left[
+\mathcal{R}(s,a,s')
++\gamma V_k(s')
+\right]
+\]
+
+where $k$ represents the iteration number.
+
+We use synchronous updates, meaning that all state values in iteration $k+1$ are calculated using the values obtained in iteration $k$.
+
+Initially, the value function is initialized to zero for all states:
+
+\[
+V_0(s)=0.0,
+\quad \forall s\in\mathcal{S}
+\]
+
+The values then propagate backward from the terminal goal boundary through successive iterations.
+
+\subsection{Iteration 1}
+
+Initially, all state values are zero.
+
+Only the boundary state $5$ can immediately produce the positive reward by selecting the Right action.
+
+Therefore:
+
+\[
+V_1(5)=
+\max
+\left(
+1.0+0.8\times 0,\;
+0.0+0.8\times 0
+\right)
+\]
+
+\[
+\boxed{V_1(5)=1.0}
+\]
+
+The other sequence states retain their initial value of zero during this iteration.
+
+\subsection{Iteration 2}
+
+The value of state $5$ is now available from the previous iteration.
+
+The value propagates backward to state $4$:
+
+\[
+V_2(4)=
+\max
+\left(
+0.0+0.8V_1(5),\;
+0
+\right)
+\]
+
+Substituting $V_1(5)=1.0$:
+
+\[
+V_2(4)=0.8\times 1.0
+\]
+
+\[
+\boxed{V_2(4)=0.8}
+\]
+
+\subsection{Iteration 3}
+
+The value now propagates to state $3$.
+
+\[
+V_3(3)=
+\max
+\left(
+0.0+0.8V_2(4),\;
+0
+\right)
+\]
+
+Substituting $V_2(4)=0.8$:
+
+\[
+V_3(3)=0.8\times 0.8
+\]
+
+\[
+\boxed{V_3(3)=0.64}
+\]
+
+\subsection{Iteration 4}
+
+The value propagates further backward to state $2$.
+
+\[
+V_4(2)=
+\max
+\left(
+0.0+0.8V_3(3),\;
+0
+\right)
+\]
+
+Substituting $V_3(3)=0.64$:
+
+\[
+V_4(2)=0.8\times 0.64
+\]
+
+\[
+\boxed{V_4(2)=0.512}
+\]
+
+\subsection{Iteration 5}
+
+Finally, the value propagates to the initial state $1$.
+
+\[
+V_5(1)=
+\max
+\left(
+0.0+0.8V_4(2),\;
+0
+\right)
+\]
+
+Substituting $V_4(2)=0.512$:
+
+\[
+V_5(1)=0.8\times 0.512
+\]
+
+\[
+\boxed{V_5(1)=0.4096}
+\]
+
+\subsection{Converged Optimal Value Function}
+
+After five iterations, the optimal values of all sequence states have been obtained.
+
+The resulting optimal value function is:
+
+\[
+\boxed{
+\begin{aligned}
+V^{*}(1)&=0.4096\\
+V^{*}(2)&=0.5120\\
+V^{*}(3)&=0.6400\\
+V^{*}(4)&=0.8000\\
+V^{*}(5)&=1.0000
+\end{aligned}
+}
+\]
+
+The terminal state's value is:
+
+\[
+V^{*}(\text{Terminal})=0
+\]
+
+The values are consistent with the discounted reward obtained by successfully completing the remaining sequence.
+
+\subsection{Derived Optimal Policy}
+
+The optimal policy selects the Right action at every sequence state because this action allows the agent to progress toward the positive terminal reward.
+
+Therefore, the optimal policy is:
+
+\[
+\boxed{
+\pi^{*}(s)=\text{Right},
+\quad
+\forall s\in\{1,2,3,4,5\}
+}
+\]
+
+\subsection{Probability of Random Success}
+
+To illustrate the sparse-reward nature of the environment, consider an agent that selects both actions with equal probability at every sequence state.
+
+The agent must select the correct action at all five states to obtain the positive reward.
+
+Therefore, the probability of successful completion under a uniformly random policy is:
+
+\[
+P(\text{Success})=
+\left(\frac{1}{2}\right)^5
+\]
+
+\[
+\boxed{
+P(\text{Success})=\frac{1}{32}=0.03125
+}
+\]
+
+Thus, the probability of obtaining a positive reward in a single episode under a uniformly random policy is only $3.125\%$.
+
+This illustrates the sparse-reward challenge that motivates the study of prioritized experience replay.
+
+%================================================
+% SECTION 5
+%================================================
+
+\section{Conclusion}
+
+In this task, a simplified five-state version of the Blind Cliffwalk environment was formulated as a discrete-state, discrete-action Markov Decision Process.
+
+The original problem addressed by Prioritized Experience Replay was examined, particularly the inefficiency of uniform experience replay in sparse-reward environments.
+
+The simplified MDP was defined using a finite state space, two discrete actions, deterministic transition dynamics, a sparse reward function, and a discount factor of $0.8$.
+
+The resulting MDP was solved analytically using synchronous Value Iteration. The positive reward propagated backward from the final sequence state to the initial state through successive iterations.
+
+The resulting optimal policy selects the Right action at every sequence state, allowing the agent to reach the final reward without terminating the episode prematurely.
+
+This formulation provides a mathematical foundation for understanding sparse-reward environments and the challenges addressed by Prioritized Experience Replay.
+
+The corresponding Python implementation of Value Iteration is maintained separately as part of the course project.
+
+%================================================
+% REFERENCES
+%================================================
+
+\begin{thebibliography}{9}
+
+\bibitem{schul2016}
+T. Schaul, J. Quan, I. Antonoglou, and D. Silver,
+\textit{Prioritized Experience Replay},
+International Conference on Learning Representations (ICLR), 2016.
+
+\url{https://arxiv.org/abs/1511.05952}
+
+\end{thebibliography}
+
+\end{document}

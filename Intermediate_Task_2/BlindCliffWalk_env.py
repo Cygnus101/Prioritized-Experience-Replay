@@ -69,7 +69,7 @@ class BlindCliffWalk_environment(gym.Env):
         if state == self.n - 1:
             return None, 1, True
         # reward = self.reward_matrix[state, action]
-        reward = 0                  #You dont need the reward matrix if this line is used, then reward for this step is 0
+        reward = 0                  #You dont need the reward matrix for this problem, if this line is used, then reward for this step is 0
         return state + 1, reward, False
 
     def reset(self, *, seed=None, options=None):
@@ -204,7 +204,6 @@ class BlindCliffWalk_environment(gym.Env):
         return None
 
     def close(self):
-        """Release this renderer; human drawing stays disabled after closing."""
         if self._pygame is not None and self._screen is not None:
             if self.render_mode == "human":
                 self._pygame.display.quit()
@@ -214,7 +213,6 @@ class BlindCliffWalk_environment(gym.Env):
         self._window_closed = True
 
     def analyze_episodes(self):
-
         if not self._episode_history:
             raise ValueError("No completed episodes. Run episodes before analysis.")
         lengths = np.array([e["length"] for e in self._episode_history], dtype=int)
@@ -271,7 +269,6 @@ class BlindCliffWalk_environment(gym.Env):
         return figure, axes
 
     def clear_analysis(self):
-        """Forget completed episode statistics; leave the active episode intact."""
         self._episode_history.clear()
 
 
@@ -304,11 +301,11 @@ def generate_episode(env, policy=random_policy):
 
 
 if __name__ == '__main__':
-    # Use render_mode="human", render_fps=4 to animate each episode.
-    env = BlindCliffWalk_environment(n=5)
+
+    env = BlindCliffWalk_environment(n=5, render_mode="human", render_fps=4)
     num_episodes = 500
     for e in range(num_episodes):
         trajectory = generate_episode(env)
         print(f"Episode {e + 1}: {trajectory}")
     env.close()
-    env.plot_analysis()  # Histogram and state-reach chart for completed episodes.
+    env.plot_analysis()  # Histogram and state reached chart for completed episodes.

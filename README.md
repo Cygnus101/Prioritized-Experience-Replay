@@ -62,6 +62,7 @@ This project aims to study, implement, and evaluate Prioritized Experience Repla
 - NumPy
 - PyTorch 
 - Matplotlib
+- Gymnasium
 
 ## References
 

@@ -302,7 +302,7 @@ def generate_episode(env, policy=random_policy):
 
 if __name__ == '__main__':
 
-    env = BlindCliffWalk_environment(n=5) #add render_mode="human" render_fps=4 to get visualizations, but this will slow down the execution a lot.
+    env = BlindCliffWalk_environment(n=5, render_mode="human", render_fps=4) #add render_mode="human" render_fps=4 to get visualizations, but this will slow down the execution a lot.
     num_episodes = 500
     for e in range(num_episodes):
         trajectory = generate_episode(env)

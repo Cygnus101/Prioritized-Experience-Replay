@@ -1,0 +1,59 @@
+{
+  "master_seed": 20261127,
+  "sizes": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "replicates": 10,
+  "methods": {
+    "tabular": [
+      "uniform",
+      "greedy",
+      "oracle"
+    ],
+    "linear": [
+      "uniform",
+      "rank",
+      "proportional",
+      "oracle"
+    ]
+  },
+  "method_ids": {
+    "uniform": 1,
+    "greedy": 2,
+    "oracle": 3,
+    "rank": 4,
+    "proportional": 5
+  },
+  "learning_rate": 0.25,
+  "init_variance": 0.1,
+  "mse_threshold": 0.001,
+  "max_updates": 5000000,
+  "alpha": 0.6,
+  "proportional_epsilon": 1e-06,
+  "beta": 0,
+  "gamma": "1 - 1/n",
+  "mse_check_interval": 1,
+  "python": "3.12.2",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "numba": "0.60.0",
+    "sortedcontainers": "2.4.0",
+    "matplotlib": "3.9.2"
+  },
+  "source_sha256": "1f10922591153dbf4d2cede2fa445f7a20751800d6d8dc3118c69a93d8b0b3a9"
+}
